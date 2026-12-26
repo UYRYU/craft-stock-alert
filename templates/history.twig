@@ -1,0 +1,38 @@
+{# Stock Alert for Commerce — CP: notification history, latest 100 (V1_SPEC §6). #}
+{% extends '_layouts/cp.twig' %}
+
+{% set title = 'Notification History'|t('stock-alert') %}
+{% set selectedSubnavItem = 'history' %}
+
+{% block content %}
+    {% if history is empty %}
+        <p>{{ 'No notifications have been sent yet.'|t('stock-alert') }}</p>
+    {% else %}
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'Notified at'|t('stock-alert') }}</th>
+                    <th>{{ 'Type'|t('stock-alert') }}</th>
+                    <th>{{ 'SKU'|t('stock-alert') }}</th>
+                    <th>{{ 'Variant ID'|t('stock-alert') }}</th>
+                    <th>{{ 'Stock'|t('stock-alert') }}</th>
+                    <th>{{ 'Threshold'|t('stock-alert') }}</th>
+                    <th>{{ 'Recipients'|t('stock-alert') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in history %}
+                    <tr>
+                        <td>{{ row.notifiedAt|datetime }}</td>
+                        <td>{{ row.kind == 'out' ? 'Out of stock'|t('stock-alert') : 'Low stock'|t('stock-alert') }}</td>
+                        <td>{{ row.sku ?? '—' }}</td>
+                        <td>{{ row.variantId }}</td>
+                        <td>{{ row.stock }}</td>
+                        <td>{{ row.threshold }}</td>
+                        <td>{{ row.recipients ?? '—' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
