@@ -61,7 +61,7 @@ the same CP section (**Alerts** / **History** tabs).
 
 ## E-mail templates
 
-Alert bodies live in `templates/emails/` (`low.twig`, `out.twig`,
+Alert bodies live in `src/templates/emails/` (`low.twig`, `out.twig`,
 `digest.twig`) inside the plugin. To customise them, place your own
 versions at `templates/stock-alert/emails/` in your site templates
 folder — site templates take precedence. If a template cannot be
