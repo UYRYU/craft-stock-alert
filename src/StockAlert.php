@@ -23,10 +23,12 @@ namespace dotslab\stockalert;
 use Craft;
 use craft\base\Plugin;
 use craft\console\Application as ConsoleApplication;
+use craft\events\RegisterTemplateRootsEvent;
 use craft\events\RegisterUrlRulesEvent;
 use craft\events\RegisterUserPermissionsEvent;
 use craft\services\UserPermissions;
 use craft\web\UrlManager;
+use craft\web\View;
 use dotslab\stockalert\console\controllers\CheckController;
 use dotslab\stockalert\models\Settings;
 use dotslab\stockalert\services\AlertMailer;
@@ -73,6 +75,30 @@ class StockAlert extends Plugin
         $this->registerCpRoutes();
         $this->registerPermissions();
         $this->registerOrderCompletedHandler();
+        $this->registerSiteTemplateRoot();
+    }
+
+    /**
+     * The base Plugin class registers this plugin's templates directory
+     * as a CP template root only. AlertMailer renders the e-mail
+     * templates (`stock-alert/emails/...`) during storefront order
+     * completion and console checks, where the view is in site template
+     * mode, so the same directory must also be a site template root —
+     * otherwise every alert silently falls back to the plain-text body
+     * (verified on a real install, 2026-12-27).
+     */
+    private function registerSiteTemplateRoot(): void
+    {
+        Event::on(
+            View::class,
+            View::EVENT_REGISTER_SITE_TEMPLATE_ROOTS,
+            function (RegisterTemplateRootsEvent $event): void {
+                $dir = $this->getBasePath() . DIRECTORY_SEPARATOR . 'templates';
+                if (is_dir($dir)) {
+                    $event->roots[$this->id] = $dir;
+                }
+            },
+        );
     }
 
     protected function createSettingsModel(): Settings
