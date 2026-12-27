@@ -1,0 +1,10 @@
+{# Stock Alert for Commerce — daily digest e-mail body.
+   Sites may override this template at templates/stock-alert/emails/digest.twig.
+   Variables: rows (history rows for the day), date. #}
+Stock Alert daily digest — {{ date }}
+
+{{ rows|length }} alert(s) today:
+
+{% for row in rows %}
+- [{{ row.kind == 'out' ? 'OUT' : 'LOW' }}] SKU {{ row.sku ?? '—' }} — stock {{ row.stock }} (threshold {{ row.threshold }}) at {{ row.notifiedAt }}
+{% endfor %}
