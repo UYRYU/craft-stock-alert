@@ -80,6 +80,15 @@ class AlertsController extends Controller
             ->limit(100)
             ->all();
 
+        // Recipients are stored as a JSON list; present them as a plain
+        // comma-separated list in the CP instead of raw JSON.
+        foreach ($history as $row) {
+            $decoded = is_string($row->recipients) ? json_decode($row->recipients, true) : null;
+            if (is_array($decoded)) {
+                $row->recipients = implode(', ', $decoded);
+            }
+        }
+
         return $this->renderTemplate('stock-alert/history', [
             'history' => $history,
         ]);
